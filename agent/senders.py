@@ -23,9 +23,13 @@ import re
 from dataclasses import dataclass
 from email.utils import parseaddr
 
+# A job board's alert mail often leaves from a different registrable domain than its site, so the
+# obvious entry does not match it: Monster's alerts come from `mg.alerts-monster.com`, which is NOT
+# a subdomain of `monster.com` and was rejected here while `mg.monster.com` passed (2026-12-17: 65
+# of the 212 messages sitting in Unprocessed). List the alert domain alongside the site's.
 DEFAULT_ALLOWED_DOMAINS = (
-    "linkedin.com", "glassdoor.com", "monster.com", "indeed.com", "dice.com",
-    "builtin.com", "trueup.io", "jobot.com", "jobright.ai",
+    "linkedin.com", "glassdoor.com", "monster.com", "alerts-monster.com", "indeed.com",
+    "dice.com", "builtin.com", "trueup.io", "jobot.com", "jobright.ai", "lensa.com",
 )
 DEFAULT_TRUSTED_AUTHSERV_IDS = ("mail.protonmail.ch", "mx.google.com")
 
