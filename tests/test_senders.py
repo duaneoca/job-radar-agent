@@ -65,3 +65,44 @@ def test_values_parse_from_env_strings_and_cloud_lists():
     assert split_list(["Dice.com"]) == ("dice.com",)
     pol = SenderPolicy.from_values(None, None, None)
     assert pol.require_auth and "linkedin.com" in pol.allowed_domains
+
+
+# ── job-board alert domains (2026-12-17) ──────────────────────────────────────
+# Header shapes below are the ones Proton actually wrote for these senders; the alert mail is
+# DMARC-clean, so the allow-list was the only thing holding it back.
+MONSTER_ALERTS = "Monster <alerts@mg.alerts-monster.com>"
+LENSA = "Lensa <jobalert@lensa.com>"
+JOBLEADS = "JobLeads <mailer@jobleads.com>"
+
+
+def test_monster_alert_subdomain_is_accepted():
+    assert SenderPolicy().check(MONSTER_ALERTS, auth_pass("mg.alerts-monster.com")) is None
+
+
+def test_lensa_is_accepted():
+    assert SenderPolicy().check(LENSA, auth_pass("lensa.com")) is None
+
+
+def test_monster_dot_com_alone_would_not_cover_the_alert_domain():
+    """Why `alerts-monster.com` is listed separately: it is not under `monster.com`.
+
+    Monster sends from BOTH `mg.monster.com` (matched all along) and `mg.alerts-monster.com`
+    (did not), which is how 65 DMARC-clean alerts ended up in Unprocessed.
+    """
+    assert domain_allowed("mg.monster.com", ("monster.com",))
+    assert not domain_allowed("mg.alerts-monster.com", ("monster.com",))
+    assert domain_allowed("mg.alerts-monster.com", ("alerts-monster.com",))
+
+
+def test_alert_domain_lookalikes_are_still_rejected():
+    allowed = ("alerts-monster.com", "lensa.com")
+    assert not domain_allowed("alerts-monster.com.evil.io", allowed)
+    assert not domain_allowed("evil-alerts-monster.com", allowed)
+    assert not domain_allowed("notlensa.com", allowed)
+
+
+def test_jobleads_is_deliberately_not_on_the_default_list():
+    """Its digests extract as bare "View job" links with no company in reach of the context
+    window, so every pick fails verification: allow-listing it only buys 3 LLM calls per email
+    and the same trip to Unprocessed. Revisit when the card-aware context lands."""
+    assert SenderPolicy().check(JOBLEADS, auth_pass("jobleads.com")) is not None

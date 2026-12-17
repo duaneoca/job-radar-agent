@@ -87,7 +87,7 @@ MAX_EMAIL_AGE_DAYS=14
 DAILY_SPEND_CEILING_USD=5.00     # 0 = disabled
 
 # who may send job alerts (subdomains match); leave EMPTY to accept any sender
-ALLOWED_SENDER_DOMAINS=linkedin.com,glassdoor.com,monster.com,indeed.com,dice.com,builtin.com,trueup.io,jobot.com,jobright.ai
+ALLOWED_SENDER_DOMAINS=linkedin.com,glassdoor.com,monster.com,alerts-monster.com,indeed.com,dice.com,builtin.com,trueup.io,jobot.com,jobright.ai,lensa.com
 REQUIRE_SENDER_AUTH=true         # require a DMARC pass from Proton for the sender's domain
 ZERO_POSTINGS_ACTION=mark_read   # or: unprocessed
 DEDUP_WINDOW_DAYS=30
